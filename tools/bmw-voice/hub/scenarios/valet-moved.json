@@ -1,0 +1,9 @@
+{ "name": "Modo parqueador: el carro se mueve sin tu teléfono", "start": "2026-12-13T01:00:00Z", "seconds": 400,
+  "steps": [
+    { "at": 0, "car": { "ignition": "parked", "engineOn": false } },
+    { "at": 5, "owner": false },
+    { "at": 60, "car": { "ignition": "drive", "engineOn": true, "rpm": 800, "gear": "D" } },
+    { "at": 65, "ramp": { "speedKmh": 25 }, "over": 10 },
+    { "at": 200, "ramp": { "speedKmh": 0 }, "over": 10 },
+    { "at": 215, "car": { "engineOn": false, "rpm": 0, "ignition": "parked", "gear": "P" } }
+  ] }

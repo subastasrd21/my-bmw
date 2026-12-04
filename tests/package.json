@@ -1,0 +1,6 @@
+{
+  "name": "bmw-voice-es-tests",
+  "private": true,
+  "description": "Solo para pruebas en la laptop (no va al carro): broker MQTT de prueba.",
+  "devDependencies": { "aedes": "^0.51.3" }
+}

@@ -1,0 +1,6 @@
+{ "name": "Batería baja con el carro parqueado", "start": "2026-12-10T03:00:00Z", "seconds": 1200, "physics": false,
+  "steps": [
+    { "at": 0, "car": { "ignition": "parked", "engineOn": false, "voltage": 12.4 } },
+    { "at": 60, "car": { "voltage": 12.0 } },
+    { "at": 120, "car": { "voltage": 11.9 } }
+  ] }

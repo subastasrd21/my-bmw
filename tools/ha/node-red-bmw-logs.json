@@ -1,0 +1,219 @@
+[
+    {
+        "id": "bmwlog_tab",
+        "type": "tab",
+        "label": "BMW X5: logs",
+        "disabled": false,
+        "info": "Guarda los logs del carro (MQTT bmw_x5/log) en /share/bmw-voice/bmw-voice.log.\nCada 10 minutos mira el tamaño: al pasar de 500 MB lo mueve a bmw-voice.1.log (pisando el anterior) y empieza uno nuevo.\nAsí nunca hay más de ~1 GB: el archivo actual más el anterior.\nPara verlos: File editor no llega a /share; usa Samba, o la pestaña de Node-RED con el nodo 'ver últimas líneas'."
+    },
+    {
+        "id": "bmwlog_broker",
+        "type": "mqtt-broker",
+        "name": "Mosquitto (HA)",
+        "broker": "core-mosquitto",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "bmwlog_in",
+        "type": "mqtt in",
+        "z": "bmwlog_tab",
+        "name": "bmw_x5/log",
+        "topic": "bmw_x5/log",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "bmwlog_broker",
+        "nl": false,
+        "rap": false,
+        "inputs": 0,
+        "x": 140,
+        "y": 80,
+        "wires": [
+            [
+                "bmwlog_nl"
+            ]
+        ]
+    },
+    {
+        "id": "bmwlog_nl",
+        "type": "function",
+        "z": "bmwlog_tab",
+        "name": "una línea por renglón",
+        "func": "const NL = String.fromCharCode(10);\nnode.status({ fill: 'blue', shape: 'dot', text: 'recibido ' + new Date().toLocaleTimeString('es-DO') });\nlet p = String(msg.payload);\nwhile (p.endsWith(NL)) p = p.slice(0, -1);\nmsg.payload = p + NL;\nreturn msg;",
+        "outputs": 1,
+        "x": 360,
+        "y": 80,
+        "wires": [
+            [
+                "bmwlog_file"
+            ]
+        ]
+    },
+    {
+        "id": "bmwlog_file",
+        "type": "file",
+        "z": "bmwlog_tab",
+        "name": "/share/bmw-voice/bmw-voice.log",
+        "filename": "/share/bmw-voice/bmw-voice.log",
+        "filenameType": "str",
+        "appendNewline": false,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 640,
+        "y": 80,
+        "wires": [
+            [
+                "bmwlog_count"
+            ]
+        ]
+    },
+    {
+        "id": "bmwlog_tick",
+        "type": "inject",
+        "z": "bmwlog_tab",
+        "name": "cada 10 min",
+        "repeat": "600",
+        "once": true,
+        "onceDelay": "30",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 180,
+        "wires": [
+            [
+                "bmwlog_size"
+            ]
+        ]
+    },
+    {
+        "id": "bmwlog_size",
+        "type": "exec",
+        "z": "bmwlog_tab",
+        "name": "tamaño",
+        "command": "stat -c %s /share/bmw-voice/bmw-voice.log 2>/dev/null || echo 0",
+        "addpay": "",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "20",
+        "winHide": false,
+        "x": 330,
+        "y": 180,
+        "wires": [
+            [
+                "bmwlog_check"
+            ],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "bmwlog_check",
+        "type": "function",
+        "z": "bmwlog_tab",
+        "name": "¿pasa de 500 MB?",
+        "func": "const n = parseInt(String(msg.payload).trim(), 10) || 0;\nnode.status({ fill: n > 450e6 ? 'yellow' : 'green', shape: 'dot', text: Math.round(n / 1e6) + ' MB' });\nreturn n > 500e6 ? msg : null;",
+        "outputs": 1,
+        "x": 520,
+        "y": 180,
+        "wires": [
+            [
+                "bmwlog_rotate"
+            ]
+        ]
+    },
+    {
+        "id": "bmwlog_rotate",
+        "type": "exec",
+        "z": "bmwlog_tab",
+        "name": "rotar (borra el viejo)",
+        "command": "mv -f /share/bmw-voice/bmw-voice.log /share/bmw-voice/bmw-voice.1.log",
+        "addpay": "",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "60",
+        "winHide": false,
+        "x": 730,
+        "y": 180,
+        "wires": [
+            [],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "bmwlog_view_btn",
+        "type": "inject",
+        "z": "bmwlog_tab",
+        "name": "ver últimas líneas",
+        "repeat": "",
+        "once": false,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 260,
+        "wires": [
+            [
+                "bmwlog_tail"
+            ]
+        ]
+    },
+    {
+        "id": "bmwlog_tail",
+        "type": "exec",
+        "z": "bmwlog_tab",
+        "name": "carpeta + últimas 50",
+        "command": "ls -la /share/bmw-voice/ 2>&1; echo '--- últimas líneas ---'; tail -n 50 /share/bmw-voice/bmw-voice.log 2>&1",
+        "addpay": "",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "20",
+        "winHide": false,
+        "x": 360,
+        "y": 260,
+        "wires": [
+            [
+                "bmwlog_debug"
+            ],
+            [
+                "bmwlog_debug"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "bmwlog_debug",
+        "type": "debug",
+        "z": "bmwlog_tab",
+        "name": "logs del carro",
+        "active": true,
+        "tosidebar": true,
+        "complete": "payload",
+        "x": 560,
+        "y": 260,
+        "wires": [],
+        "tostatus": true,
+        "statusVal": "payload",
+        "statusType": "auto"
+    },
+    {
+        "id": "bmwlog_count",
+        "type": "function",
+        "z": "bmwlog_tab",
+        "name": "guardadas",
+        "func": "const NL = String.fromCharCode(10);\nconst n = (context.get('n') || 0) + 1;\ncontext.set('n', n);\nconst lineas = String(msg.payload).split(NL).filter(Boolean).length;\nnode.status({ fill: 'green', shape: 'dot', text: n + ' tandas, ultima ' + new Date().toLocaleTimeString('es-DO') + ' (' + lineas + ' lineas)' });\nreturn null;",
+        "outputs": 1,
+        "x": 880,
+        "y": 80,
+        "wires": [
+            []
+        ]
+    }
+]

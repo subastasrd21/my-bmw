@@ -1,0 +1,28 @@
+{
+  "id": "bmw_voice",
+  "title": "Asistente BMW",
+  "description": "Asistente \"Hey BMW\" en español: botón del micrófono del volante, órdenes del carro y Home Assistant.",
+  "version": "2.0.0",
+  "vendor": "custom",
+  "loggingId": "OABV",
+  "startType": "autostart",
+  "signals": {},
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Asistente BMW",
+      "buttons": [
+        [
+          "BTN_MIC",
+          "Hablar"
+        ],
+        [
+          "BTN_QR",
+          "Configurar (QR)"
+        ]
+      ]
+    }
+  ],
+  "settings": []
+}

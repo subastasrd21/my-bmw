@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Emulador BMW X5 · avisos y voz</title>
+<style>
+  :root { --bg:#0e1116; --panel:#171b22; --line:#2a303b; --txt:#e6e9ef; --dim:#8b93a3; --acc:#1c69d4; --red:#e0312b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:12px 18px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:10px; background:#222833; color:var(--dim); }
+  .tag.on { background:#163a1f; color:#7fd88f; }
+  main { display:grid; grid-template-columns: 340px 1fr 380px; gap:14px; padding:14px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .panel h2 { font-size:13px; margin:0 0 8px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; }
+  label.row { display:grid; grid-template-columns: 120px 1fr 56px; align-items:center; gap:8px; margin:5px 0; }
+  label.row output { text-align:right; font-variant-numeric: tabular-nums; }
+  input[type=range] { width:100%; }
+  input[type=number], select, input[type=text] { background:#0e1116; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:5px 7px; }
+  .tyres { display:grid; grid-template-columns: 1fr 1fr; gap:6px; }
+  .tyres label { display:flex; justify-content:space-between; gap:6px; align-items:center; }
+  .tyres input { width:64px; }
+  button { background:#222833; color:var(--txt); border:1px solid var(--line); border-radius:7px; padding:7px 10px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--acc); }
+  button.primary { background:var(--acc); border-color:var(--acc); }
+  .scen { display:grid; grid-template-columns: 1fr 1fr; gap:6px; }
+  .scen button { text-align:left; font-size:13px; }
+  .check { display:flex; gap:8px; align-items:center; margin:5px 0; }
+  /* cabina */
+  .cabin { position:relative; height:270px; border-radius:12px; overflow:hidden; background:#07090c; border:1px solid var(--line); }
+  .glow { position:absolute; inset:0; transition: background .25s, opacity .25s; }
+  .strip { position:absolute; left:6%; right:6%; height:6px; border-radius:6px; transition: background .25s, box-shadow .25s; }
+  .strip.top { top:22%; } .strip.bot { bottom:22%; }
+  .screen { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:62%; min-height:96px; background:#0b0d11ee; border:1px solid #333a46;
+            border-radius:8px; padding:12px 14px; text-align:center; }
+  .screen .t { font-size:12px; color:var(--dim); }
+  .screen .m { font-size:16px; margin-top:6px; }
+  .duck { position:absolute; right:10px; top:10px; font-size:12px; padding:3px 8px; border-radius:10px; background:#222833; }
+  .duck.on { background:#3a2a10; color:#f3c46b; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:6px 14px; font-size:13px; }
+  .grid2 b { color:var(--dim); font-weight:500; }
+  #log { height:360px; overflow:auto; font-size:13px; }
+  #log div { padding:6px 0; border-bottom:1px solid #20252e; }
+  #log .when { color:var(--dim); font-size:11px; margin-right:6px; }
+  .lv-voice { color:#ff8a80; } .lv-push { color:#8ab4f8; } .lv-silent { color:var(--dim); } .lv-ask { color:#7fd88f; }
+  .askrow { display:flex; gap:6px; } .askrow input { flex:1; }
+  .hint { color:var(--dim); font-size:12px; margin-top:6px; }
+  .snap { font-size:12px; color:var(--dim); white-space:pre-wrap; max-height:180px; overflow:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Emulador BMW X5 G05</h1>
+  <span class="tag" id="tClaude">Claude</span>
+  <span class="tag" id="tHa">Voz de HA</span>
+  <span class="tag" id="tTrip">Viaje</span>
+  <span class="hint">Mismo código de avisos y respuestas que va al carro. Lo emulado: luces, aire, ventanas y el parlante.</span>
+</header>
+<main>
+  <section>
+    <div class="panel">
+      <h2>Escenarios rápidos</h2>
+      <div class="scen">
+        <button onclick="scen('cold')">🥶 Motor frío + acelerón</button>
+        <button onclick="scen('tyre')">🛞 Goma baja</button>
+        <button onclick="scen('puncture')">💥 Pinchazo (baja rápido)</button>
+        <button onclick="scen('route')">⛽ No alcanza para la ruta</button>
+        <button onclick="scen('fuel')">⛽ Poca gasolina</button>
+        <button onclick="scen('cc')">⚠️ Aviso en el tablero</button>
+        <button onclick="scen('turbo')">🔥 Turbo: exigirlo y parar en P</button>
+        <button onclick="scen('reverse')">↩️ Pinchazo en reversa</button>
+        <button onclick="scen('call')">📞 Pinchazo en una llamada</button>
+        <button onclick="scen('service')">🔧 Servicio cerca</button>
+      </div>
+      <h2 style="margin-top:10px">Cuidado del carro</h2>
+      <div class="scen">
+        <button onclick="scen('hot')">🌡️ Motor muy caliente</button>
+        <button onclick="scen('charge')">🔋 Alternador no carga</button>
+        <button onclick="scen('door')">🚪 Puerta abierta andando</button>
+        <button onclick="scen('highway')">🛣️ Gomas algo bajas a 130</button>
+        <button onclick="scen('imbalance')">⚖️ Gomas desparejas</button>
+        <button onclick="scen('home')">🏠 No llegas a la casa</button>
+        <button onclick="scen('rain')">🌧️ Lluvia con el techo abierto</button>
+      </div>
+      <h2 style="margin-top:10px">Momentos</h2>
+      <div class="scen">
+        <button onclick="scen('start')">👋 Encender (saludo)</button>
+        <button onclick="scen('ready')">✅ Motor listo (90 °C)</button>
+        <button onclick="scen('milestone')">🎉 Kilometraje redondo</button>
+        <button onclick="scen('arrive')">🏡 Llegando a casa</button>
+        <button onclick="scen('summary')">📋 Apagar (resumen)</button>
+        <button onclick="askText('preséntate')">🤖 Preséntate</button>
+      </div>
+      <div style="margin-top:8px; display:flex; gap:6px;">
+        <button onclick="post('/api/reset',{})">↺ Reiniciar carro</button>
+      </div>
+      <div class="hint">Cada aviso se repite solo pasado un rato (como en el carro). "Reiniciar" lo deja como nuevo.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Motor y manejo</h2>
+      <div class="check"><input type="checkbox" id="engineOn" onchange="patch({engineOn:this.checked, ignition:this.checked?'drive':'parked', rpm:this.checked?800:0})"><span>Motor encendido</span></div>
+      <label class="row">Velocidad <input type="range" id="speedKmh" min="0" max="180" step="5"><output></output></label>
+      <label class="row">RPM <input type="range" id="rpm" min="0" max="7000" step="100"><output></output></label>
+      <label class="row">Aceite °C <input type="range" id="oilC" min="0" max="130"><output></output></label>
+      <label class="row">Refrigerante °C <input type="range" id="coolantC" min="0" max="120"><output></output></label>
+      <label class="row">Marcha <select id="gear" onchange="patch({gear:this.value})"><option>P</option><option>R</option><option>N</option><option>D</option></select><span></span></label>
+      <label class="row">Modo <select id="driveMode" onchange="patch({driveMode:this.value})"><option value="comfort">Confort</option><option value="comfort_plus">Confort Plus</option><option value="sport">Sport</option><option value="sport_plus">Sport Plus</option><option value="eco_pro">Eco Pro</option><option value="adaptive">Adaptativo</option></select><span></span></label>
+      <div class="check"><input type="checkbox" id="doorOpen" onchange="patch({doorsOpen:this.checked?['fr']:[]})"><span>Puerta del pasajero abierta</span></div>
+      <label class="row">Llamada <select id="call" onchange="patch({call:this.value})"><option value="idle">no</option><option value="ringing">sonando</option><option value="active">en llamada</option></select><span></span></label>
+    </div>
+
+    <div class="panel">
+      <h2>Gasolina y ruta</h2>
+      <label class="row">Gasolina % <input type="range" id="fuelPct" min="0" max="100"><output></output></label>
+      <label class="row">Autonomía km <input type="range" id="rangeKm" min="0" max="700" step="5"><output></output></label>
+      <div class="check"><input type="checkbox" id="navActive" onchange="patch({navActive:this.checked, navRemainingKm: Number(document.getElementById('navRemainingKm').value)})"><span>Ruta en el navegador</span></div>
+      <label class="row">Falta (km) <input type="range" id="navRemainingKm" min="0" max="400" step="5"><output></output></label>
+    </div>
+
+    <div class="panel">
+      <h2>Gomas (psi · recomendada)</h2>
+      <div class="tyres">
+        <label>Del. izq <input type="number" id="ty_fl" step="1" onchange="tyres()"></label>
+        <label>Del. der <input type="number" id="ty_fr" step="1" onchange="tyres()"></label>
+        <label>Tras. izq <input type="number" id="ty_rl" step="1" onchange="tyres()"></label>
+        <label>Tras. der <input type="number" id="ty_rr" step="1" onchange="tyres()"></label>
+      </div>
+      <div class="hint" id="tyTarget"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Otros</h2>
+      <label class="row">Batería V <input type="range" id="voltage" min="10" max="15" step="0.1"><output></output></label>
+      <label class="row">Afuera °C <input type="range" id="outsideC" min="10" max="45"><output></output></label>
+      <label class="row">Casa a (km) <input type="range" id="homeKm" min="0" max="200" step="0.1"><output></output></label>
+      <div class="check"><input type="checkbox" id="sunroofOpen" onchange="patch({sunroofOpen:this.checked})"><span>Techo abierto</span></div>
+      <div class="check"><input type="checkbox" id="rainSoon" onchange="patch({rainSoon:this.checked})"><span>HA dice: va a llover</span></div>
+      <div class="check"><input type="checkbox" id="ownerPresent" onchange="post('/api/options',{ownerPresent:this.checked})"><span>Tu iPhone está en el carro</span></div>
+      <div class="check"><input type="checkbox" id="testMode" onchange="post('/api/options',{testMode:this.checked})"><span>Modo prueba: sin límite de avisos por voz</span></div>
+      <div class="hint">En el carro real hay un límite (3 min entre avisos, 4 por viaje en ciudad) para no cansarte; lo crítico siempre se dice.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="cabin" id="cabin">
+      <div class="glow" id="glow"></div>
+      <div class="strip top" id="s1"></div><div class="strip bot" id="s2"></div>
+      <div class="duck" id="duck">🎵 música</div>
+      <div class="screen"><div class="t" id="scrT">Asistente BMW</div><div class="m" id="scrM">Listo</div></div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <h2>Pregúntale o pídele algo (como si apretaras el botón del volante)</h2>
+      <div class="askrow">
+        <input type="text" id="ask" placeholder="¿me alcanza la gasolina? · pon el aire en 21 y 23 al pasajero · hazle un chequeo" onkeydown="if(event.key==='Enter')ask()">
+        <button class="primary" onclick="ask()">Enviar</button>
+      </div>
+      <div class="hint">El botón real manda tu voz; aquí escribes el texto que saldría del reconocedor de voz.</div>
+    </div>
+    <div class="panel">
+      <h2>Cabina</h2>
+      <div class="grid2" id="cab"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <h2>Lo que pasó</h2>
+      <div id="log"></div>
+    </div>
+    <div class="panel">
+      <h2>Lo que el carro sabe ahora</h2>
+      <div class="snap" id="snap"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const COLORS = { sweep:'#2f6dff', bronze:'#b07a3f', orange:'#ff8a1f', white:'#f2f2f2', blue:'#2f6dff', cyan:'#2fd3ff', green:'#33d16b', lilac:'#b07bff', red:'#ff1e1e' };
+const PSI = 14.5038;
+let S = null, ttsBusy = false;
+
+function post(p, b) { return fetch(p, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(b) }).then(r => r.json()); }
+function patch(b) { return post('/api/patch', b); }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+// deslizadores: se aplican al soltar
+['speedKmh','rpm','oilC','coolantC','fuelPct','rangeKm','navRemainingKm','voltage','outsideC','homeKm'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => { el.nextElementSibling.textContent = el.value; });
+  el.addEventListener('change', () => {
+    const v = Number(el.value), b = {}; b[id] = v;
+    if (id === 'fuelPct') b.fuelL = Math.round(v * 0.83);
+    if (id === 'speedKmh' && v > 0 && S && S.snap.gear === 'P') b.gear = 'D';
+    patch(b);
+  });
+});
+function tyres() {
+  const t = {}; ['fl','fr','rl','rr'].forEach(w => t[w] = +(Number(document.getElementById('ty_'+w).value) / PSI).toFixed(2));
+  patch({ tyres: t });
+}
+
+function log(cls, html) {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.innerHTML = '<span class="when">' + new Date().toLocaleTimeString() + '</span>' + html;
+  const L = document.getElementById('log'); L.prepend(d);
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function speak(v) {
+  if (v.wavB64) { const a = new Audio('data:audio/wav;base64,' + v.wavB64); a.play(); return; }
+  if (!('speechSynthesis' in window) || !v.text) return;
+  const u = new SpeechSynthesisUtterance(v.text);
+  const es = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang));
+  u.voice = es.find(x => /US|MX|419|DO/.test(x.lang)) || es[0] || null;
+  u.lang = (u.voice && u.voice.lang) || 'es-US';
+  speechSynthesis.speak(u);
+}
+
+function render() {
+  if (!S) return;
+  const s = S.snap, c = S.cabin;
+  document.getElementById('tClaude').className = 'tag' + (S.claudeOn ? ' on' : '');
+  document.getElementById('tClaude').textContent = S.claudeOn ? 'Claude: sí' : 'Claude: no (solo atajo local)';
+  document.getElementById('tHa').className = 'tag' + (S.haOn ? ' on' : '');
+  document.getElementById('tHa').textContent = S.haOn ? 'Voz de HA (' + (S.voice || 'HA') + ')' : 'Voz del navegador';
+  document.getElementById('tTrip').className = 'tag' + (s.tripActive ? ' on' : '');
+  document.getElementById('tTrip').textContent = s.tripActive ? ('Viaje: ' + s.tripKm + ' km · avisos por voz que quedan: ' + s.voiceLeft) : 'Sin viaje (no habla salvo crítico)';
+  const set = (id, v) => { const el = document.getElementById(id); if (document.activeElement !== el && v !== undefined && v !== null) { el.value = v; if (el.nextElementSibling && el.nextElementSibling.tagName === 'OUTPUT') el.nextElementSibling.textContent = v; } };
+  ['speedKmh','rpm','oilC','coolantC','fuelPct','rangeKm','voltage','outsideC','homeKm'].forEach(k => set(k, s[k]));
+  set('driveMode', s.driveMode);
+  document.getElementById('doorOpen').checked = Array.isArray(s.doorsOpen) && s.doorsOpen.length > 0;
+  document.getElementById('sunroofOpen').checked = !!s.sunroofOpen;
+  document.getElementById('rainSoon').checked = !!s.rainSoon;
+  set('navRemainingKm', s.navRemainingKm == null ? 150 : s.navRemainingKm);
+  set('gear', s.gear); set('call', s.call);
+  document.getElementById('engineOn').checked = !!s.engineOn;
+  document.getElementById('navActive').checked = !!s.navActive;
+  document.getElementById('ownerPresent').checked = !!S.ownerPresent;
+  document.getElementById('testMode').checked = !!S.testMode;
+  if (s.tyres) ['fl','fr','rl','rr'].forEach(w => set('ty_'+w, Math.round(s.tyres[w] * PSI)));
+  if (s.tyreTargets) document.getElementById('tyTarget').textContent = 'Recomendada: delanteras ' + Math.round(s.tyreTargets.fl*PSI) + ' psi, traseras ' + Math.round(s.tyreTargets.rl*PSI) + ' psi. Avisa 4 psi por debajo.';
+  // luz ambiental (roja durante el aviso)
+  const col = c.showing || (c.ambient.on ? c.ambient.color : null);
+  const hex = col ? COLORS[col] : '#000';
+  const bri = c.showing ? 1 : (c.ambient.brightness / 100);
+  document.getElementById('glow').style.background = col ? ('radial-gradient(ellipse at center, ' + hex + '33 0%, transparent 70%)') : 'none';
+  document.getElementById('glow').style.opacity = col ? Math.max(.25, bri) : 0;
+  ['s1','s2'].forEach(id => { const e = document.getElementById(id); e.style.background = col ? hex : '#1a1d22'; e.style.boxShadow = col ? ('0 0 ' + (8 + 22*bri) + 'px ' + hex) : 'none'; e.style.opacity = col ? Math.max(.3, bri) : 1; });
+  const d = document.getElementById('duck');
+  d.className = 'duck' + (c.media.ducked ? ' on' : '');
+  d.textContent = c.media.ducked ? '🔉 música bajada para el aviso' : (c.media.muted ? '🔇 silencio' : (c.media.playing ? '🎵 canción ' + c.media.track + ' · vol ' + c.media.volume : '⏸ pausa'));
+  const w = c.windows, cl = c.climate, se = c.seats;
+  document.getElementById('cab').innerHTML = [
+    ['Aire', cl.on ? (cl.driver + '° tú · ' + cl.passenger + '° pasajero · fan ' + cl.fan + (cl.maxAc ? ' · MAX' : '') + (cl.defrost ? ' · desempañar' : '') + (cl.freshAir ? '' : ' · recircula')) : 'apagado'],
+    ['Asientos', 'tú: calor ' + se.driverHeat + ' / vent ' + se.driverCool + ' · pasajero: calor ' + se.passengerHeat + ' / vent ' + se.passengerCool],
+    ['Masaje / volante', (se.massage ? 'masaje sí' : 'masaje no') + ' · ' + (se.wheelHeat ? 'volante caliente' : 'volante normal')],
+    ['Luz ambiental', c.ambient.on ? (c.ambient.color + ' ' + c.ambient.brightness + '%') : 'apagada'],
+    ['Ventanas', 'tú ' + w.driver + ' · pasajero ' + w.passenger + ' · atrás ' + w.rl + '/' + w.rr],
+    ['Techo', w.sunroof + ' · cortina ' + w.sunshade],
+  ].map(r => '<b>' + r[0] + '</b><span>' + esc(r[1]) + '</span>').join('');
+  const show = {}; ['speedKmh','gear','rpm','oilC','coolantC','fuelPct','fuelL','rangeKm','navKm','voltage','odoKm','checkControl','service','tripKm','tripMinutes','tripFuelL'].forEach(k => show[k] = s[k]);
+  show.tyres_psi = s.tyres && Object.fromEntries(Object.entries(s.tyres).map(([k,v]) => [k, Math.round(v*PSI)]));
+  document.getElementById('snap').textContent = JSON.stringify(show, null, 1).replace(/[{}"]/g, '').trim();
+}
+
+let scrTimer = null;
+function screen(t, m, ms) {
+  document.getElementById('scrT').textContent = t; document.getElementById('scrM').textContent = m;
+  clearTimeout(scrTimer); scrTimer = setTimeout(() => { document.getElementById('scrT').textContent = 'Asistente BMW'; document.getElementById('scrM').textContent = 'Listo'; }, ms || 6500);
+}
+
+const es = new EventSource('/events');
+es.onmessage = (m) => {
+  const e = JSON.parse(m.data);
+  if (e.kind === 'state') { S = e.data; render(); }
+  else if (e.kind === 'alert') {
+    const a = e.data;
+    screen('Aviso del carro', a.screen);
+    speak(a);
+    // una sola línea con lo que dice; "Pantalla" solo si trae algo más (los números), no repetido
+    const said = String(a.text || '').replace(/\[laughs\]\s*/gi, '😄 ').replace(/\[[a-z ]{2,20}\]\s*/gi, '');
+    const bare = (x) => String(x || '').replace(/\[[a-z ]{2,20}\]/gi, '').replace(/,\s*(mac|papi)\b/gi, '').replace(/[^a-záéíóúñü0-9]+/gi, ' ').trim().toLowerCase();
+    const extra = bare(a.screen) && bare(a.screen) !== bare(a.text) ? 'Pantalla: ' + esc(a.screen) + ' · ' : '';
+    log('lv-voice', '🔊 <b>' + esc(said) + '</b><br><span class="hint">' + extra + (a.flash ? (a.fun ? 'luz ' + a.color : 'destello rojo') : 'sin destello (' + a.noFlashWhy + ')') + ' · prioridad ' + a.priority + (a.haError ? ' · HA: ' + esc(a.haError) : '') + '</span>');
+  } else if (e.kind === 'event') {
+    const a = e.data;
+    const how = a.held ? '⏸ en espera (llamada): se dirá al colgar' : a.level === 'push' ? ('📱 al teléfono' + (a.downgraded ? ' (no se dijo: límite de avisos por voz)' : '')) : '· solo en HA';
+    log(a.held ? 'lv-push' : 'lv-' + a.level, how + ' — ' + esc(a.text));
+  } else if (e.kind === 'reset') { document.getElementById('log').innerHTML = ''; log('lv-silent', '↺ carro reiniciado'); }
+};
+
+async function ask() {
+  const el = document.getElementById('ask'), text = el.value.trim();
+  if (!text) return;
+  el.value = '';
+  log('lv-ask', '🗣️ ' + esc(text));
+  screen('Escuchando…', text, 20000);
+  const r = await post('/api/ask', { text });
+  screen('“' + text + '”', r.reply || '(sin respuesta)');
+  speak(r);
+  log('lv-ask', '💬 ' + esc(r.reply) + '<br><span class="hint">' + esc(r.engine) + ' · ' + r.ms + ' ms' + (r.actions && r.actions.length ? ' · ' + r.actions.map(a => a.tool).join(', ') : '') + '</span>');
+}
+
+// escenarios: secuencias de cambios como pasarían en el carro
+async function scen(k) {
+  const s = S ? S.snap : {};
+  if (k === 'cold') { await patch({ engineOn:true, ignition:'drive', oilC:42, rpm:900, speedKmh:20, gear:'D' }); await sleep(400); await patch({ rpm:4600, speedKmh:55 }); await sleep(1500); await patch({ rpm:2200 }); }
+  if (k === 'tyre') { for (const v of [2.8, 2.7, 2.6, 2.5]) { await patch({ tyres: Object.assign({}, s.tyres, { rr: v }) }); await sleep(250); } }
+  if (k === 'puncture') { await patch({ speedKmh:80, gear:'D', tyres: Object.assign({}, s.tyres, { fl: 2.6 }) }); await sleep(300); await patch({ tyres: Object.assign({}, s.tyres, { fl: 2.1 }) }); }
+  if (k === 'route') { await patch({ speedKmh:90, gear:'D', navActive:true, navRemainingKm:155, rangeKm:300 }); await sleep(800); await patch({ rangeKm:150, fuelPct:22, fuelL:18 }); }
+  if (k === 'fuel') { await patch({ rangeKm:90 }); await sleep(400); await patch({ rangeKm:55, fuelPct:8, fuelL:7 }); }
+  if (k === 'cc') { await patch({ checkControl: (s.checkControl || []).concat([100 + (s.checkControl || []).length]) }); }
+  if (k === 'turbo') { await patch({ engineOn:true, ignition:'drive', oilC:98, coolantC:92 }); await sleep(200); await patch({ gear:'D', speedKmh:110, rpm:5200 }); await sleep(800); await patch({ speedKmh:0, rpm:800, gear:'P' }); log('lv-silent', '⏱ parado en P con el motor encendido: el aviso sale a los 5 s'); }
+  if (k === 'reverse') { await patch({ gear:'R', speedKmh:5, tyres: Object.assign({}, s.tyres, { rl: 2.9 }) }); await sleep(300); await patch({ tyres: Object.assign({}, s.tyres, { rl: 2.3 }) }); }
+  if (k === 'call') { await patch({ call:'active', speedKmh:60, gear:'D', tyres: Object.assign({}, s.tyres, { fr: 2.6 }) }); await sleep(300); await patch({ tyres: Object.assign({}, s.tyres, { fr: 2.0 }) });
+                      log('lv-silent', '📞 en llamada: cuelga (Llamada → no) para oír el aviso'); }
+  if (k === 'service') { await patch({ service: [{ id:'Aceite', km: 800 }] }); }
+  // cuidado
+  if (k === 'hot') { await patch({ engineOn:true, gear:'D', speedKmh:70, oilC:118 }); await sleep(500); await patch({ oilC:132 }); }
+  if (k === 'charge') { await patch({ engineOn:true, ignition:'drive', voltage:12.6 }); log('lv-silent', '🔋 12,6 V es normal en BMW (alternador inteligente). Bajo a 11,9 V: el aviso sale si se sostiene 3 min, con el motor encendido más de 1 min'); await sleep(500); await patch({ voltage:11.9 }); }
+  if (k === 'door') { await patch({ gear:'D', speedKmh:30, doorsOpen:['fr'] }); }
+  if (k === 'highway') { await patch({ gear:'D', speedKmh:90, tyres: Object.assign({}, s.tyres, { rl: 2.72 }) }); await sleep(500); await patch({ speedKmh:130 }); }
+  if (k === 'imbalance') { await patch({ tyres: Object.assign({}, s.tyreTargets || s.tyres, { rl: 3.1, rr: 2.9 }) }); }
+  if (k === 'home') { await patch({ gear:'D', speedKmh:80, homeKm:60, rangeKm:100 }); await sleep(600); await patch({ rangeKm:72 }); }
+  if (k === 'rain') { await patch({ speedKmh:0, gear:'P', engineOn:false, ignition:'standby', rpm:0, sunroofOpen:true }); await sleep(400); await patch({ rainSoon:true }); }
+  // momentos
+  if (k === 'start') { await patch({ engineOn:false, ignition:'standby', rpm:0, speedKmh:0, gear:'P' }); await sleep(800); await patch({ engineOn:true, ignition:'drive', rpm:900, oilC:38, coolantC:40 }); }
+  if (k === 'ready') { await patch({ engineOn:false, ignition:'standby', rpm:0, speedKmh:0, gear:'P' }); await sleep(500); await patch({ engineOn:true, ignition:'drive', rpm:900, oilC:40 });
+                       log('lv-silent', '⏳ subiendo el aceite 40 → 91 °C'); await sleep(12000); await patch({ gear:'D', speedKmh:50 }); for (const t of [60, 75, 85, 91]) { await sleep(700); await patch({ oilC:t }); } }
+  if (k === 'milestone') { await patch({ gear:'D', speedKmh:60, odoKm:49999 }); await sleep(500); await patch({ odoKm:50000.2 }); }
+  if (k === 'arrive') { await patch({ gear:'D', speedKmh:40, homeKm:1.2 }); await sleep(600); await patch({ homeKm:0.4 }); }
+  if (k === 'summary') { await patch({ gear:'D', speedKmh:100, rpm:2200 }); log('lv-silent', '🚗 manejando 2 minutos a 100 km/h para tener un viaje...'); await sleep(120000);
+                         await patch({ speedKmh:0, gear:'P', rpm:800 }); await sleep(500); await patch({ engineOn:false, ignition:'standby', rpm:0 }); }
+}
+function askText(t) { document.getElementById('ask').value = t; return ask(); }
+</script>
+</body>
+</html>

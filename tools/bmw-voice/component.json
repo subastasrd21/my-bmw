@@ -1,0 +1,186 @@
+{
+  "id": "bmw-voice",
+  "kind": "tool",
+  "version": "2.0.0",
+  "title": "Asistente de voz BMW (español + Home Assistant)",
+  "description": "Asistente \"Hey BMW\" en español para MGU iDrive 7: órdenes del carro locales (clima, asientos, luz, música, ventanas), lo demás con tu Home Assistant, y un hub que publica los datos del carro en HA y da avisos con luz y voz. Reemplaza al bmw-voice original: desinstala ese primero.",
+  "license": "GPL-3.0-or-later",
+  "mguHmi": [
+    "ID7"
+  ],
+  "uninstallable": true,
+  "requires": {
+    "mgu-deploy": "0.7.11",
+    "mgu-python": "1.0.2"
+  },
+  "files": [
+    {
+      "path": "bmw-voice.js",
+      "mode": "0644"
+    },
+    {
+      "path": "car-control.js",
+      "mode": "0644"
+    },
+    {
+      "path": "nlu-brain.js",
+      "mode": "0644"
+    },
+    {
+      "path": "offline-ai.js",
+      "mode": "0644"
+    },
+    {
+      "path": "offline-worker.py",
+      "mode": "0755"
+    },
+    {
+      "path": "mic-capture.js",
+      "mode": "0644"
+    },
+    {
+      "path": "ipa-overlay.js",
+      "mode": "0644"
+    },
+    {
+      "path": "alsa-smartx.py",
+      "mode": "0755"
+    },
+    {
+      "path": "uplink.js",
+      "mode": "0644"
+    },
+    {
+      "path": "page.html",
+      "mode": "0644"
+    },
+    {
+      "path": "fonts/vietnamese.json",
+      "mode": "0644"
+    },
+    {
+      "path": "fonts/vietnamese-bold.json",
+      "mode": "0644"
+    },
+    {
+      "path": "fonts/OFL-Inter.txt",
+      "mode": "0644"
+    },
+    {
+      "path": "LICENSE.GPL-3.0",
+      "mode": "0644"
+    },
+    {
+      "path": "brain-es.js",
+      "mode": "0644"
+    },
+    {
+      "path": "parse-es.js",
+      "mode": "0644"
+    },
+    {
+      "path": "ha-bridge.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/index.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/car-hub.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/care-rules.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/signals.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/mqtt-lite.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/ha-mqtt.js",
+      "mode": "0644"
+    },
+    {
+      "path": "socks.js",
+      "mode": "0644"
+    },
+    {
+      "path": "answers-es.js",
+      "mode": "0644"
+    },
+    {
+      "path": "gemini-es.js",
+      "mode": "0644"
+    },
+    {
+      "path": "claude-es.js",
+      "mode": "0644"
+    },
+    {
+      "path": "alert-sound.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/sazon.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/mode-probe.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/apps-probe.js",
+      "mode": "0644"
+    },
+    {
+      "path": "lights/diag.js",
+      "mode": "0644"
+    },
+    {
+      "path": "lights/strobe.js",
+      "mode": "0644"
+    },
+    {
+      "path": "lights/light-show.js",
+      "mode": "0644"
+    },
+    {
+      "path": "health/health.js",
+      "mode": "0644"
+    },
+    {
+      "path": "hub/log-ship.js",
+      "mode": "0644"
+    }
+  ],
+  "units": [
+    {
+      "name": "bmw-voice.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "bmw-voice.service",
+      "target": "oapcontroller.service"
+    }
+  ],
+  "recmgr": [
+    "bmw-voice"
+  ],
+  "restart": [
+    "bmw-voice.service"
+  ],
+  "deactivate": [
+    "node",
+    "bmw-voice.js",
+    "fwclose"
+  ],
+  "internet": true,
+  "uids": "state/internet-uids"
+}

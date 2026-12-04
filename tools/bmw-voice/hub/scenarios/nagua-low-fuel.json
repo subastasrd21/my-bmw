@@ -1,0 +1,9 @@
+{ "name": "Viaje largo a Nagua con poca gasolina", "start": "2026-12-12T12:00:00Z", "seconds": 6600,
+  "car": { "fuelL": 16, "oilC": 85, "coolantC": 90, "consumption": 10 },
+  "steps": [
+    { "at": 0, "car": { "ignition": "drive", "engineOn": true, "rpm": 800, "gear": "D", "navActive": true, "navRemainingKm": 160, "fuelL": 16, "rangeKm": 160 } },
+    { "at": 10, "ramp": { "speedKmh": 100, "rpm": 2000 }, "over": 30 },
+    { "at": 5700, "ramp": { "speedKmh": 0, "rpm": 780 }, "over": 30 },
+    { "at": 5740, "car": { "gear": "P", "navActive": false } },
+    { "at": 5760, "car": { "engineOn": false, "rpm": 0, "ignition": "standby" } }
+  ] }

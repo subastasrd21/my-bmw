@@ -1,0 +1,7 @@
+{ "name": "Traza real de CarPlay (10 km) con autonomía corta", "start": "2026-11-09T07:25:40Z", "seconds": 700,
+  "car": { "fuelL": 3, "oilC": 88, "coolantC": 90, "consumption": 11 },
+  "steps": [
+    { "at": 0, "car": { "ignition": "drive", "engineOn": true, "rpm": 900, "gear": "D", "fuelL": 3, "rangeKm": 27, "navActive": true } },
+    { "at": 2, "ramp": { "speedKmh": 55 }, "over": 15 },
+    { "at": 5, "trace": "../fixtures/redline-nav-carplay-2026-11-09.txt" }
+  ] }

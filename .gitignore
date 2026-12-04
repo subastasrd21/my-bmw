@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+*.tgz
+
+# keys locales del emulador (nunca al repo)
+tools/car-sim.keys.json

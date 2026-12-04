@@ -1,0 +1,16 @@
+{ "name": "Arranque en frío y acelerón (6:30 am)", "start": "2026-12-07T10:30:00Z", "seconds": 1300,
+  "car": { "oilC": 26, "coolantC": 27, "outsideC": 22 },
+  "steps": [
+    { "at": 0, "car": { "ignition": "drive", "engineOn": true, "rpm": 780, "gear": "P", "voltage": 14.3 } },
+    { "at": 20, "car": { "gear": "D" } },
+    { "at": 25, "ramp": { "speedKmh": 40, "rpm": 1800 }, "over": 15 },
+    { "at": 70, "car": { "rpm": 5400, "gLong": 0.48, "torqueNm": 480 } },
+    { "at": 74, "car": { "rpm": 2200, "gLong": 0.05, "torqueNm": 120, "speedKmh": 85 } },
+    { "at": 75, "ramp": { "oilC": 82, "coolantC": 90 }, "over": 600 },
+    { "at": 200, "car": { "rpm": 5200, "gLong": 0.4 } },
+    { "at": 203, "car": { "rpm": 2000, "gLong": 0.0 } },
+    { "at": 900, "ramp": { "speedKmh": 0, "rpm": 780 }, "over": 20 },
+    { "at": 925, "car": { "gLong": -0.45 } },
+    { "at": 926, "car": { "gLong": 0.0, "gear": "P" } },
+    { "at": 960, "car": { "engineOn": false, "rpm": 0, "ignition": "standby" } }
+  ] }

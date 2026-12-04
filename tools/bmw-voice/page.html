@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Asistente BMW — Configuración en español</title>
+<style>
+  :root {
+    --bg: #080c14;
+    --card: #111827;
+    --card2: #1a2436;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f8fafc;
+    --dim: #94a3b8;
+    --blue: #0088ff;
+    --cyan: #00d4ff;
+    --green: #2fd27a;
+    --amber: #ffb020;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  .head {
+    padding: 16px 18px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .head h1 { font-size: 18px; letter-spacing: 0.5px; }
+  .badge {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--border);
+  }
+  .badge.ok { color: var(--green); border-color: rgba(47, 210, 122, 0.45); }
+  .badge.warn { color: var(--amber); border-color: rgba(255, 176, 32, 0.45); }
+  .panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px; margin-bottom: 14px;
+  }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--cyan); margin-bottom: 12px; }
+  label { display: block; font-size: 13px; color: var(--dim); margin-bottom: 6px; }
+  input[type="password"], input[type="text"], #askInput, select {
+    width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: #090e1a; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--cyan); }
+  .toggle-row {
+    display: flex; align-items: center; gap: 10px; padding: 11px 13px; margin-bottom: 14px;
+    border-radius: 10px; background: #090e1a; border: 1px solid var(--border); cursor: pointer;
+    color: var(--text); font-size: 14px;
+  }
+  .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); flex-shrink: 0; }
+  .btn {
+    width: 100%; padding: 12px 16px; border-radius: 10px; border: none;
+    background: var(--blue); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+  }
+  .btn:active { opacity: 0.85; }
+  .cmd-row { display: flex; gap: 8px; }
+  .cmd-row input { margin-bottom: 0; flex: 1; }
+  .cmd-row .btn { width: auto; padding: 11px 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .chip {
+    font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+    background: var(--card2); border: 1px solid var(--border); color: #cbd5e1; cursor: pointer;
+  }
+  .result {
+    margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+    background: rgba(0, 136, 255, 0.08); border: 1px solid rgba(0, 136, 255, 0.3);
+    font-size: 14.5px; font-weight: 600;
+  }
+  .meta { font-size: 12.5px; color: var(--dim); margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>ASISTENTE DE VOZ BMW</h1>
+      <div style="font-size:12.5px;color:var(--dim)" id="busInfo">Revisando la conexión con el MGU…</div>
+    </div>
+    <span class="badge warn" id="keyBadge">Sin configurar</span>
+  </div>
+
+  <div class="panel">
+    <h2>1. Home Assistant</h2>
+    <label>URL de Home Assistant por Tailscale (usa la IP 100.x, no el nombre):</label>
+    <input type="text" id="haUrl" placeholder="http://100.x.y.z:8123" autocapitalize="off" autocorrect="off">
+    <label>Token de larga duración (de un usuario dedicado, sin admin):</label>
+    <input type="password" id="haToken" placeholder="eyJ0eXAiOi...">
+    <label>Agente de conversación:</label>
+    <input type="text" id="haAgent" placeholder="conversation.claude_rapido" autocapitalize="off" autocorrect="off">
+    <label>Proxy de Tailscale (app Tailscale del MGU, opción "SOCKS5 proxy"; vacío = conexión directa):</label>
+    <input type="text" id="haProxy" placeholder="socks5://127.0.0.2:1055" autocapitalize="off" autocorrect="off">
+    <label>Voz de los avisos y respuestas:</label>
+    <select id="haVoice">
+      <option value="SalomeNeural">Salomé (Colombia, mujer)</option>
+      <option value="GonzaloNeural">Gonzalo (Colombia, hombre)</option>
+      <option value="RamonaNeural">Ramona (Dominicana, mujer)</option>
+      <option value="elevenlabs">Marcela (ElevenLabs, tu voz)</option>
+    </select>
+    <input type="text" id="haElevenVoice" placeholder="ID de la voz de ElevenLabs (ej.: 86V9x9hrQds83qf7zaGn)" autocapitalize="off" autocorrect="off">
+    <label>Rutas ("¿me alcanza para ir a…?"): tu ubicación en Home Assistant (necesita la integración Waze Travel Time):</label>
+    <input type="text" id="haTravelOrigin" placeholder="person.tu_nombre" autocapitalize="off" autocorrect="off">
+    <label>Mandar la ruta al teléfono (servicio de aviso de HA, para abrirla en Waze):</label>
+    <input type="text" id="haNotify" placeholder="mobile_app_tu_iphone" autocapitalize="off" autocorrect="off">
+    <label>Quién interpreta lo que dices (elige la acción; nunca inventa datos del carro):</label>
+    <select id="llmProvider">
+      <option value="claude">Claude (Anthropic) · tu voz pasa a texto en Home Assistant</option>
+      <option value="gemini">Gemini (Google) · escucha tu voz directamente</option>
+    </select>
+    <label>API key de Anthropic (console.anthropic.com; una solo para el carro, con límite de gasto):</label>
+    <input type="password" id="anthropicKey" placeholder="sk-ant-..." autocapitalize="off" autocorrect="off">
+    <label>Modelo de Claude:</label>
+    <select id="claudeModel">
+      <option value="claude-haiku-5-5">Haiku 5.5 · el más rápido (recomendado)</option>
+      <option value="claude-sonnet-5-5">Sonnet 5.5 · más preciso, más lento</option>
+    </select>
+    <label>API key de Gemini (opcional):</label>
+    <input type="password" id="geminiKey" placeholder="AIza..." autocapitalize="off" autocorrect="off">
+
+    <label class="toggle-row" for="handsFreeWake">
+      <input type="checkbox" id="handsFreeWake" checked>
+      <span>Activar con <b>"Hey BMW"</b> en cualquier momento (di <i>"Hey BMW"</i> y luego la orden)</span>
+    </label>
+
+    <label class="toggle-row" for="voiceReply">
+      <input type="checkbox" id="voiceReply" checked>
+      <span>Responder <b>en voz alta</b> por los parlantes del carro (canal de avisos de BMW, baja la música un momento)</span>
+    </label>
+
+    <label>Botón del micrófono en el volante:</label>
+    <select id="pttTrigger">
+      <option value="short_press">Presionar (abre el asistente de BMW)</option>
+      <option value="long_press">Mantener presionado más de 0.6 s</option>
+      <option value="double_press">Doble toque</option>
+    </select>
+
+    <button class="btn" onclick="saveSettings()">Guardar</button>
+    <div class="meta" id="saveNotice"></div>
+  </div>
+
+  <div class="panel">
+    <h2>2. Datos del carro en Home Assistant (MQTT)</h2>
+    <label class="toggle-row" for="hubEnabled">
+      <input type="checkbox" id="hubEnabled">
+      <span>Mandar datos, viajes y avisos del carro a Home Assistant</span>
+    </label>
+    <label>Broker MQTT (IP 100.x de Tailscale):</label>
+    <input type="text" id="hubUrl" placeholder="mqtt://100.x.y.z:1883" autocapitalize="off" autocorrect="off">
+    <label>Usuario y clave del broker:</label>
+    <input type="text" id="hubUser" placeholder="bmw_x5" autocapitalize="off" autocorrect="off">
+    <input type="password" id="hubPass" placeholder="clave">
+    <label class="toggle-row" for="hubFun">
+      <input type="checkbox" id="hubFun">
+      <span>Momentos con voz: saludo al encender, motor listo, cambio de modo, kilometraje redondo y resumen del viaje</span>
+    </label>
+    <label>Tu nombre (para el saludo):</label>
+    <input type="text" id="hubOwner" placeholder="ej.: Mac" maxlength="30">
+    <label class="toggle-row" for="hubSazon">
+      <input type="checkbox" id="hubSazon">
+      <span>Voz con toque: a ratos te dice por tu nombre y de vez en cuando se ríe (la risa solo con ElevenLabs)</span>
+    </label>
+    <label class="toggle-row" for="hubSound">
+      <input type="checkbox" id="hubSound">
+      <span>Tono antes de cada aviso</span>
+    </label>
+    <label class="toggle-row" for="hubMusic">
+      <input type="checkbox" id="hubMusic">
+      <span>Musiquita suave debajo de la voz (no en los avisos serios)</span>
+    </label>
+    <label class="toggle-row" for="hubShowLights">
+      <input type="checkbox" id="hubShowLights">
+      <span>Estrobo, modo policía y light show por voz (con el carro detenido, o andando en tus zonas privadas)</span>
+    </label>
+    <label>Zonas privadas de Home Assistant donde se permite andando (separadas por coma, como las nombra HA):</label>
+    <input type="text" id="hubLightZones" placeholder="Campo" maxlength="120">
+    <label>Cómo te dice (separado por comas):</label>
+    <input type="text" id="hubNames" placeholder="Mac, papi" maxlength="60">
+    <label>Para "preséntate" (modelo, motor, caballos):</label>
+    <input type="text" id="hubCarModel" placeholder="X5 xDrive40i" maxlength="40">
+    <input type="text" id="hubCarEngine" placeholder="B58 de seis cilindros turbo" maxlength="60">
+    <input type="number" id="hubCarHp" placeholder="caballos" min="0" max="2000">
+    <button class="btn" onclick="saveSettings()">Guardar</button>
+  </div>
+
+  <div class="panel">
+    <h2>3. Probar una orden</h2>
+    <div class="cmd-row">
+      <input id="askInput" placeholder="Ej.: pon el aire en 22, abre el portón..." onkeydown="if(event.key==='Enter')sendCmd()">
+      <button class="btn" onclick="sendCmd()">Enviar</button>
+    </div>
+    <div class="chips">
+      <span class="chip" onclick="sendCmd('pon el aire en 22 y ventilador en 3')">Aire en 22</span>
+      <span class="chip" onclick="sendCmd('ventila mi asiento en 2')">Ventilar asiento</span>
+      <span class="chip" onclick="sendCmd('luz ambiental azul')">Luz ambiental azul</span>
+      <span class="chip" onclick="sendCmd('¿está listo el carro para acelerar?')">¿Listo para acelerar?</span>
+      <span class="chip" onclick="sendCmd('siguiente canción')">Siguiente canción</span>
+      <span class="chip" onclick="sendCmd('cómo está el carro')">Estado del carro</span>
+    </div>
+    <div class="result" id="lastResult">Listo para recibir órdenes.</div>
+  </div>
+</div>
+
+<script>
+  var PIN = (new URLSearchParams(location.search)).get('pin') || '';
+  var dirtyToggle = false;
+  document.getElementById('handsFreeWake').addEventListener('change', function() { dirtyToggle = true; });
+  document.getElementById('voiceReply').addEventListener('change', function() { dirtyToggle = true; });
+  document.getElementById('hubEnabled').addEventListener('change', function() { dirtyToggle = true; });
+  document.getElementById('haVoice').addEventListener('change', function() { dirtyToggle = true; });
+  document.getElementById('hubFun').addEventListener('change', function() { dirtyToggle = true; });
+  ['hubSazon', 'hubSound', 'hubMusic', 'hubShowLights'].forEach(function(id) { document.getElementById(id).addEventListener('change', function() { dirtyToggle = true; }); });
+
+  function api(path, method, body) {
+    var sep = path.indexOf('?') >= 0 ? '&' : '?';
+    return fetch(path + sep + 'pin=' + encodeURIComponent(PIN), {
+      method: method || 'GET',
+      headers: { 'Content-Type': 'application/json', 'x-bmw-pin': PIN },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r) { return r.json(); });
+  }
+
+  function render(s) {
+    if (!s) return;
+    var kb = document.getElementById('keyBadge');
+    var off = s.offline || {};
+    var hasOff = !!(off.stt || off.kws);
+    var hs = (s.settings && s.settings.ha) || {};
+    if (hs.url && hs.hasToken) {
+      kb.textContent = (s.wakeStatus === 'armed' ? '🟢 Hey BMW listo · ' : '🟢 HA configurado · ') + hs.url;
+      kb.className = 'badge ok';
+    } else if (hasOff) {
+      var parts = [];
+      if (off.kws) parts.push('KWS');
+      if (off.stt) parts.push('STT');
+      if (off.tts) parts.push('TTS');
+      kb.textContent = '🟢 Offline (' + parts.join('+') + ')' + (s.settings && s.settings.hasApiKey ? ' · +Gemini' : '');
+      kb.className = 'badge ok';
+    } else if (s.settings && s.settings.hasApiKey) {
+      kb.textContent = (s.wakeStatus === 'armed' ? '🟢 Hey BMW listo · ' : 'Key guardada · ') + s.settings.apiKeyMasked;
+      kb.className = 'badge ok';
+    } else {
+      kb.textContent = 'Falta configurar Home Assistant';
+      kb.className = 'badge warn';
+    }
+    if (s.settings && s.settings.ha) {
+      ['haUrl', 'haAgent'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (document.activeElement !== el && !el.value) el.value = id === 'haUrl' ? (s.settings.ha.url || '') : (s.settings.ha.agentId || '');
+      });
+      document.getElementById('haToken').placeholder = s.settings.ha.tokenMasked || 'eyJ0eXAiOi...';
+      var px = document.getElementById('haProxy');
+      if (document.activeElement !== px && !px.value) px.value = s.settings.ha.proxy || '';
+      var hv = document.getElementById('haVoice');
+      if (document.activeElement !== hv && !dirtyToggle) hv.value = s.settings.ha.ttsVoice || 'elevenlabs';
+      var ev = document.getElementById('haElevenVoice');
+      if (document.activeElement !== ev && !ev.value) ev.value = s.settings.ha.elevenVoiceId || '';
+      [['haTravelOrigin', 'travelOrigin'], ['haNotify', 'notifyService']].forEach(function(p) {
+        var el = document.getElementById(p[0]);
+        if (document.activeElement !== el && !el.value) el.value = s.settings.ha[p[1]] || '';
+      });
+    }
+    if (s.settings) {
+      document.getElementById('geminiKey').placeholder = s.settings.apiKeyMasked || 'AIza...';
+      document.getElementById('anthropicKey').placeholder = s.settings.anthropicKeyMasked || 'sk-ant-...';
+      ['llmProvider', 'claudeModel'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (document.activeElement !== el && s.settings[id]) el.value = s.settings[id];
+      });
+    }
+    if (s.settings && s.settings.hub) {
+      var h = s.settings.hub;
+      if (!dirtyToggle) document.getElementById('hubEnabled').checked = !!h.enabled;
+      var hu = document.getElementById('hubUrl'), hn = document.getElementById('hubUser');
+      if (document.activeElement !== hu && !hu.value) hu.value = h.mqttUrl || '';
+      if (document.activeElement !== hn && !hn.value) hn.value = h.username || '';
+      document.getElementById('hubPass').placeholder = h.hasPassword ? '•••• guardada' : 'clave';
+      if (!dirtyToggle) document.getElementById('hubFun').checked = h.funVoice !== false;
+      if (!dirtyToggle) document.getElementById('hubSazon').checked = h.sazon !== false;
+      if (!dirtyToggle) document.getElementById('hubSound').checked = h.alertSound !== false;
+      if (!dirtyToggle) document.getElementById('hubMusic').checked = h.alertMusic !== false;
+      if (!dirtyToggle) document.getElementById('hubShowLights').checked = h.showLights === true;
+      [['hubOwner', 'ownerName'], ['hubNames', 'voiceNames'], ['hubLightZones', 'lightZones'], ['hubCarModel', 'carModel'], ['hubCarEngine', 'carEngine'], ['hubCarHp', 'carHp']].forEach(function(p) {
+        var el = document.getElementById(p[0]);
+        if (document.activeElement !== el && !el.value && h[p[1]]) el.value = h[p[1]];
+      });
+    }
+    if (document.activeElement !== document.getElementById('pttTrigger') && s.settings) {
+      document.getElementById('pttTrigger').value = s.settings.pttTrigger || 'short_press';
+    }
+    if (!dirtyToggle && s.settings && typeof s.settings.handsFreeWake === 'boolean') {
+      document.getElementById('handsFreeWake').checked = s.settings.handsFreeWake;
+    }
+    if (!dirtyToggle && s.settings && typeof s.settings.voiceReply === 'boolean') {
+      document.getElementById('voiceReply').checked = s.settings.voiceReply;
+    }
+    var car = s.car || {};
+    var aud = s.audio || {};
+    document.getElementById('busInfo').textContent =
+      (car.liveCar ? ('Conectado al BMW (' + car.proxyCount + ' canales SOME/IP)') : 'Modo simulación') +
+      (aud.hasAlsaCapture ? (' · Mic: ' + aud.device.split(':').pop()) : '');
+    if (s.lastTurn && s.lastTurn.replyVi) {
+      var pre = s.lastTurn.transcript ? ('“' + s.lastTurn.transcript + '” → ') : '';
+      document.getElementById('lastResult').textContent = pre + s.lastTurn.replyVi;
+    }
+  }
+
+  function saveSettings() {
+    var body = {
+      pttTrigger: document.getElementById('pttTrigger').value,
+      handsFreeWake: !!document.getElementById('handsFreeWake').checked,
+      voiceReply: !!document.getElementById('voiceReply').checked
+    };
+    body.ha = {
+      url: document.getElementById('haUrl').value.trim(),
+      agentId: document.getElementById('haAgent').value.trim(),
+      token: document.getElementById('haToken').value.trim(),
+      proxy: document.getElementById('haProxy').value.trim(),
+      ttsVoice: document.getElementById('haVoice').value,
+      ttsVoicePicked: true,
+      elevenVoiceId: document.getElementById('haElevenVoice').value.trim(),
+      travelOrigin: document.getElementById('haTravelOrigin').value.trim(),
+      notifyService: document.getElementById('haNotify').value.trim()
+    };
+    var gk = document.getElementById('geminiKey').value.trim();
+    if (gk) body.apiKey = gk;   // vacío = no tocar la key guardada
+    var ak = document.getElementById('anthropicKey').value.trim();
+    if (ak) body.anthropicKey = ak;
+    body.llmProvider = document.getElementById('llmProvider').value;
+    body.claudeModel = document.getElementById('claudeModel').value;
+    body.hub = {
+      enabled: !!document.getElementById('hubEnabled').checked,
+      mqttUrl: document.getElementById('hubUrl').value.trim(),
+      username: document.getElementById('hubUser').value.trim(),
+      password: document.getElementById('hubPass').value,
+      funVoice: !!document.getElementById('hubFun').checked,
+      ownerName: document.getElementById('hubOwner').value.trim(),
+      sazon: !!document.getElementById('hubSazon').checked,
+      alertSound: !!document.getElementById('hubSound').checked,
+      alertMusic: !!document.getElementById('hubMusic').checked,
+      showLights: !!document.getElementById('hubShowLights').checked,
+      lightZones: document.getElementById('hubLightZones').value.trim(),
+      voiceNames: document.getElementById('hubNames').value.trim(),
+      carModel: document.getElementById('hubCarModel').value.trim(),
+      carEngine: document.getElementById('hubCarEngine').value.trim(),
+      carHp: Number(document.getElementById('hubCarHp').value) || 0
+    };
+    api('/api/settings', 'POST', body).then(function(r) {
+      if (r.ok) {
+        dirtyToggle = false;
+        document.getElementById('haToken').value = '';
+        document.getElementById('geminiKey').value = '';
+        document.getElementById('anthropicKey').value = '';
+        document.getElementById('hubPass').value = '';
+        document.getElementById('saveNotice').textContent = '✓ Guardado. Ya puedes decir "Hey BMW" o presionar el botón del volante en cualquier pantalla.';
+        render(r.state);
+      }
+    });
+  }
+
+  function sendCmd(txt) {
+    var inp = document.getElementById('askInput');
+    var q = txt !== undefined ? txt : inp.value.trim();
+    if (!q) return;
+    if (txt === undefined) inp.value = '';
+    document.getElementById('lastResult').textContent = 'Procesando…';
+    api('/api/ask', 'POST', { text: q }).then(function(r) {
+      if (r.ok) render(r.state);
+    });
+  }
+
+  function refresh() {
+    api('/api/state', 'GET').then(function(r) { if (r.ok) render(r.state); }).catch(function() {});
+  }
+  refresh();
+  setInterval(refresh, 2500);
+</script>
+</body>
+</html>

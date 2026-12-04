@@ -1,0 +1,9 @@
+{ "name": "Aviso durante una llamada (se guarda y se dice al colgar)", "start": "2026-12-09T13:00:00Z", "seconds": 500,
+  "car": { "oilC": 90, "coolantC": 90, "fuelL": 40 },
+  "steps": [
+    { "at": 0, "car": { "ignition": "drive", "engineOn": true, "rpm": 900, "gear": "D" } },
+    { "at": 5, "ramp": { "speedKmh": 60 }, "over": 10 },
+    { "at": 60, "car": { "call": "active" } },
+    { "at": 100, "car": { "rangeKm": 55, "fuelL": 5 } },
+    { "at": 200, "car": { "call": "idle" } }
+  ] }

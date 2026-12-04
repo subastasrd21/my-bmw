@@ -1,0 +1,7 @@
+{ "name": "Tanqueada", "start": "2026-12-08T22:00:00Z", "seconds": 300, "physics": false,
+  "steps": [
+    { "at": 0, "car": { "ignition": "standby", "engineOn": false, "speedKmh": 0, "fuelL": 12, "odoKm": 145200 } },
+    { "at": 40, "car": { "fuelL": 30 } },
+    { "at": 80, "car": { "fuelL": 55 } },
+    { "at": 120, "car": { "fuelL": 70, "rangeKm": 640 } }
+  ] }
